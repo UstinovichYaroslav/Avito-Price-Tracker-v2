@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ ad.title }} - Avito Monitor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Панель управления</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'ads_list' %}">Объявления</a></li>
+                    <li class="breadcrumb-item active">{{ ad.title|truncatechars:30 }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h1 class="h3 mb-0">{{ ad.title }}</h1>
+                        <div>
+                            {% if not ad.is_viewed %}
+                                <span class="badge bg-success">Новое</span>
+                            {% endif %}
+                            {% if ad.is_favorite %}
+                                <span class="badge bg-warning">Избранное</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h4 class="text-success">{{ ad.price }} руб.</h4>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="text-muted mb-0">
+                                <i class="bi bi-calendar"></i> {{ ad.date_posted|date:"d.m.Y H:i" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if ad.image_url %}
+                        <div class="text-center mb-4">
+                            <img src="{{ ad.image_url }}" class="img-fluid rounded" alt="{{ ad.title }}" style="max-height: 400px;">
+                        </div>
+                    {% endif %}
+
+                    {% if ad.location %}
+                        <p class="mb-3">
+                            <i class="bi bi-geo-alt"></i> <strong>Местоположение:</strong> {{ ad.location }}
+                        </p>
+                    {% endif %}
+
+                    {% if ad.description %}
+                        <div class="mb-4">
+                            <h5>Описание</h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    {{ ad.description|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+                        <a href="{{ ad.url }}" target="_blank" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-up-right"></i> Перейти на Avito
+                        </a>
+                        <button onclick="toggleFavorite('{{ ad.id }}')" class="btn btn-outline-warning btn-lg" id="fav-btn">
+                            <i class="bi {% if ad.is_favorite %}bi-star-fill{% else %}bi-star{% endif %}"></i> 
+                            {% if ad.is_favorite %}Удалить из избранного{% else %}В избранное{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Информация</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Поисковый запрос:</strong><br>
+                        <a href="{{ ad.search_query.url }}" target="_blank">{{ ad.search_query.name }}</a>
+                    </p>
+                    
+                    <p class="mb-2">
+                        <strong>ID объявления:</strong><br>
+                        {{ ad.avito_id }}
+                    </p>
+                    
+                    <p class="mb-2">
+                        <strong>Добавлено в систему:</strong><br>
+                        {{ ad.created_at|date:"d.m.Y H:i" }}
+                    </p>
+                    
+                    {% if ad.updated_at != ad.created_at %}
+                        <p class="mb-2">
+                            <strong>Обновлено:</strong><br>
+                            {{ ad.updated_at|date:"d.m.Y H:i" }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'ads_list' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left"></i> К списку объявлений
+                        </a>
+                        <a href="{% url 'search_queries' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-search"></i> Поисковые запросы
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFavorite(adId) {
+    fetch(`/ads/${adId}/toggle-favorite/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const btn = document.getElementById('fav-btn');
+        if (data.is_favorite) {
+            btn.innerHTML = '<i class="bi bi-star-fill"></i> Удалить из избранного';
+            btn.classList.remove('btn-outline-warning');
+            btn.classList.add('btn-warning');
+        } else {
+            btn.innerHTML = '<i class="bi bi-star"></i> В избранное';
+            btn.classList.remove('btn-warning');
+            btn.classList.add('btn-outline-warning');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+</script>
+{% endblock %}

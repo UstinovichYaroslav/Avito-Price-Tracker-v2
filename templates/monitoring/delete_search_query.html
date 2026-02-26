@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить поиск - Avito Monitor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Удалить поисковый запрос</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>Внимание!</strong> Это действие необратимо.
+                    </div>
+                    
+                    <p>Вы уверены, что хотите удалить поисковый запрос:</p>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h5>{{ search_query.name }}</h5>
+                            <p class="mb-1"><strong>Максимальная цена:</strong> {{ search_query.max_price }} руб.</p>
+                            <p class="mb-0"><strong>Найдено объявлений:</strong> {{ search_query.ads.count }}</p>
+                        </div>
+                    </div>
+                    
+                    <p>Все связанные объявления и уведомления также будут удалены.</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'search_queries' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

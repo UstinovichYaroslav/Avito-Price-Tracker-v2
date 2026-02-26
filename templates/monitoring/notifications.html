@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Уведомления - Avito Monitor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4"><i class="bi bi-bell"></i> Уведомления</h1>
+        </div>
+    </div>
+
+    {% if notifications %}
+        <div class="row">
+            {% for notification in notifications %}
+                <div class="col-12 mb-3">
+                    <div class="card {% if not notification.is_read %}border-primary{% endif %}">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5 class="card-title">
+                                        {% if not notification.is_read %}
+                                            <span class="badge bg-primary">Новое</span>
+                                        {% endif %}
+                                        {{ notification.message }}
+                                    </h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="bi bi-calendar"></i> {{ notification.created_at|date:"d.m.Y H:i" }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <strong>Объявление:</strong> 
+                                        <a href="{% url 'ad_detail' notification.ad_item.id %}" class="text-decoration-none">
+                                            {{ notification.ad_item.title }} - {{ notification.ad_item.price }} руб.
+                                        </a>
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <a href="{{ notification.ad_item.url }}" target="_blank" class="btn btn-primary">
+                                        <i class="bi bi-box-arrow-up-right"></i> Перейти на Avito
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="bi bi-bell text-muted" style="font-size: 4rem;"></i>
+                    <h3 class="mt-3">Уведомлений нет</h3>
+                    <p class="text-muted">Когда появятся новые объявления по вашим поискам, вы увидите их здесь</p>
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                        <i class="bi bi-speedometer2"></i> В панель управления
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
